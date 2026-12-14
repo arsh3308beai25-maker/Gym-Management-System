@@ -1,0 +1,129 @@
+CREATE DATABASE IF NOT EXISTS GymManagementSystem;
+USE GymManagementSystem;
+-- Run once in a new database.
+CREATE DATABASE IF NOT EXISTS GymManagementSystem;
+USE GymManagementSystem;
+CREATE TABLE MEMBER (
+Member_ID INT AUTO_INCREMENT PRIMARY KEY,
+First_Name VARCHAR(60) NOT NULL,
+Last_Name VARCHAR(60) NOT NULL,
+Email VARCHAR(120) UNIQUE,
+Phone VARCHAR(20),
+Date_of_Birth DATE,
+Gender VARCHAR(20),
+Street VARCHAR(120),
+City VARCHAR(60),
+State VARCHAR(60),
+Postal_Code VARCHAR(15),
+Registration_Date DATE NOT NULL,
+Emergency_Contact VARCHAR(100)
+);
+CREATE TABLE MEMBERSHIP_PLAN (
+Plan_ID INT AUTO_INCREMENT PRIMARY KEY,
+Plan_Name VARCHAR(80) NOT NULL UNIQUE,
+Duration_Months SMALLINT NOT NULL CHECK (Duration_Months > 0),
+Fee DECIMAL(10,2) NOT NULL CHECK (Fee >= 0),
+Description VARCHAR(500),
+Plan_Status ENUM('Active','Inactive') NOT NULL DEFAULT 'Active'
+);
+CREATE TABLE MEMBERSHIP (
+Membership_ID INT AUTO_INCREMENT PRIMARY KEY,
+Member_ID INT NOT NULL,
+Plan_ID INT NOT NULL,
+Start_Date DATE NOT NULL,
+End_Date DATE NOT NULL,
+Membership_Status ENUM('Active','Expired','Cancelled','Suspended') NOT NULL,
+Join_Date DATE NOT NULL,
+CONSTRAINT fk_membership_member FOREIGN KEY (Member_ID) REFERENCES MEMBER(Member_ID),
+CONSTRAINT fk_membership_plan FOREIGN KEY (Plan_ID) REFERENCES MEMBERSHIP_PLAN(Plan_ID),
+CHECK (End_Date >= Start_Date)
+);
+CREATE TABLE TRAINER (
+Trainer_ID INT AUTO_INCREMENT PRIMARY KEY,
+First_Name VARCHAR(60) NOT NULL,
+Last_Name VARCHAR(60) NOT NULL,
+Phone VARCHAR(20),
+Email VARCHAR(120) UNIQUE,
+Specialization VARCHAR(120),
+Hire_Date DATE NOT NULL,
+Employment_Status ENUM('Active','Inactive') NOT NULL DEFAULT 'Active'
+);
+CREATE TABLE TRAINER_ASSIGNMENT (
+Assignment_ID INT AUTO_INCREMENT PRIMARY KEY,
+Trainer_ID INT NOT NULL,
+Member_ID INT NOT NULL,
+Start_Date DATE NOT NULL,
+End_Date DATE,
+Assignment_Status ENUM('Active','Completed','Cancelled') NOT NULL,
+FOREIGN KEY (Trainer_ID) REFERENCES TRAINER(Trainer_ID),
+FOREIGN KEY (Member_ID) REFERENCES MEMBER(Member_ID),
+CHECK (End_Date IS NULL OR End_Date >= Start_Date)
+);
+CREATE TABLE ATTENDANCE (
+Attendance_ID INT AUTO_INCREMENT PRIMARY KEY,
+Member_ID INT NOT NULL,
+Check_In_Date DATE NOT NULL,
+Check_In_Time TIME NOT NULL,
+Check_Out_Time TIME,
+Attendance_Status VARCHAR(30) NOT NULL,
+FOREIGN KEY (Member_ID) REFERENCES MEMBER(Member_ID)
+);
+CREATE TABLE WORKOUT_PLAN (
+Workout_Plan_ID INT AUTO_INCREMENT PRIMARY KEY,
+Member_ID INT NOT NULL,
+Trainer_ID INT NULL,
+Plan_Name VARCHAR(100) NOT NULL,
+Created_Date DATE NOT NULL,
+Goal VARCHAR(250),
+Plan_Status ENUM('Active','Inactive','Completed') NOT NULL,
+FOREIGN KEY (Member_ID) REFERENCES MEMBER(Member_ID),
+FOREIGN KEY (Trainer_ID) REFERENCES TRAINER(Trainer_ID)
+);
+CREATE TABLE EXERCISE (
+Exercise_ID INT AUTO_INCREMENT PRIMARY KEY,
+Exercise_Name VARCHAR(100) NOT NULL UNIQUE,
+Muscle_Group VARCHAR(80) NOT NULL,
+Description VARCHAR(500),
+Difficulty_Level VARCHAR(30)
+);
+CREATE TABLE WORKOUT_PLAN_EXERCISE (
+Plan_Exercise_ID INT AUTO_INCREMENT PRIMARY KEY,
+Workout_Plan_ID INT NOT NULL,
+Exercise_ID INT NOT NULL,
+Sets TINYINT UNSIGNED,
+Repetitions VARCHAR(30),
+Duration_Minutes SMALLINT UNSIGNED,
+Rest_Seconds SMALLINT UNSIGNED,
+Notes VARCHAR(500),
+FOREIGN KEY (Workout_Plan_ID) REFERENCES WORKOUT_PLAN(Workout_Plan_ID),
+FOREIGN KEY (Exercise_ID) REFERENCES EXERCISE(Exercise_ID)
+);
+CREATE TABLE PAYMENT (
+Payment_ID INT AUTO_INCREMENT PRIMARY KEY,
+Membership_ID INT NOT NULL,
+Payment_Date DATE NOT NULL,
+Payment_Time TIME,
+Amount DECIMAL(10,2) NOT NULL CHECK (Amount >= 0),
+Payment_Method ENUM('Cash','Card','UPI') NOT NULL,
+Payment_Status ENUM('Pending','Completed','Failed','Refunded') NOT NULL,
+Transaction_Reference VARCHAR(120) UNIQUE,
+FOREIGN KEY (Membership_ID) REFERENCES MEMBERSHIP(Membership_ID)
+);
+CREATE TABLE EQUIPMENT (
+Equipment_ID INT AUTO_INCREMENT PRIMARY KEY,
+Equipment_Name VARCHAR(100) NOT NULL,
+Equipment_Type VARCHAR(80) NOT NULL,
+Purchase_Date DATE,
+Location VARCHAR(100),
+Equipment_Status ENUM('Available','In_Use','Under_Maintenance','Retired') NOT NULL
+);
+CREATE TABLE EQUIPMENT_MAINTENANCE (
+Maintenance_ID INT AUTO_INCREMENT PRIMARY KEY,
+Equipment_ID INT NOT NULL,
+Maintenance_Date DATE NOT NULL,
+Maintenance_Type VARCHAR(100) NOT NULL,
+Cost DECIMAL(10,2) NOT NULL CHECK (Cost >= 0),
+Description VARCHAR(500),
+Maintenance_Status ENUM('Scheduled','In_Progress','Completed') NOT NULL,
+FOREIGN KEY (Equipment_ID) REFERENCES EQUIPMENT(Equipment_ID)
+);
